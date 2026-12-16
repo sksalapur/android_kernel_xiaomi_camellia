@@ -1,4 +1,3 @@
-CONFIG_CROSS_COMPILE="aarch64-linux-android-"
 #BSP.System - 2020.11.11 - add compile commit id
 CONFIG_LOCALVERSION="-perf"
 CONFIG_LOCALVERSION_AUTO=y
