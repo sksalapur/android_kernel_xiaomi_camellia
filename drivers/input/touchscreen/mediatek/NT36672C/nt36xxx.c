@@ -159,6 +159,7 @@ const struct mtk_chip_config spi_ctrdata = {
 #endif
 
 uint8_t bTouchIsAwake;
+static bool nvt_probed;
 
 #if NVT_TOUCH_VDD_TP_RECOVERY
 void nvt_bootloader_reset_locked(void)
@@ -2293,7 +2294,9 @@ static int32_t nvt_ts_probe(struct spi_device *client)
 	}
 	INIT_DELAYED_WORK(&ts->nvt_fwu_work, Boot_Update_Firmware);
 	// please make sure boot update start after display reset(RESX) sequence
-	queue_delayed_work(nvt_fwu_wq, &ts->nvt_fwu_work, msecs_to_jiffies(14000));
+	/* Recovery uses DRM without FB_EVENT_BLANK and reads built-in firmware. */
+	queue_delayed_work(nvt_fwu_wq, &ts->nvt_fwu_work,
+			msecs_to_jiffies(nvt_is_recovery_boot() ? 2000 : 14000));
 #endif
 
 	NVT_LOG("NVT_TOUCH_ESD_PROTECT is %d\n", NVT_TOUCH_ESD_PROTECT);
@@ -2386,6 +2389,7 @@ static int32_t nvt_ts_probe(struct spi_device *client)
 	/*BSP.TP add nvt_irq - 2020.11.11 - End*/
 	NVT_LOG("end\n");
 
+	nvt_probed = true;
 	nvt_irq_enable(true);
 
 	return 0;
@@ -2492,6 +2496,7 @@ static int32_t nvt_ts_remove(struct spi_device *client)
 	NVT_LOG("Removing driver...\n");
 	/*BSP.TP add nvt_irq - 2020.11.11 - Start*/
 	nvt_remove_sysfs(client);
+	nvt_probed = false;
 	/*BSP.TP add nvt_irq - 2020.11.11 - End*/
 #if defined(CONFIG_FB)
 #ifdef _MSM_DRM_NOTIFY_H_
@@ -2721,6 +2726,9 @@ int32_t nvt_ts_tp_suspend(void)
 	uint32_t i = 0;
 #endif
 
+	if (!nvt_probed || !ts)
+		return 0;
+
 	if (!bTouchIsAwake) {
 		NVT_LOG("Touch is already suspend\n");
 		return 0;
@@ -2867,6 +2875,9 @@ static int32_t nvt_ts_resume(struct device *dev)
 
 int32_t nvt_ts_tp_resume(void)
 {
+	if (!nvt_probed || !ts)
+		return 0;
+
 	if (bTouchIsAwake) {
 		NVT_LOG("Touch is already resume\n");
 #if NVT_TOUCH_WDT_RECOVERY

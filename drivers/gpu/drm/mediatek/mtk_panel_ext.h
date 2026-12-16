@@ -15,6 +15,8 @@
 #define __MTK_PANEL_EXT_H__
 
 #include <drm/drm_panel.h>
+#include <linux/init.h>
+#include <linux/string.h>
 
 #define RT_MAX_NUM 10
 #define ESD_CHECK_NUM 3
@@ -357,5 +359,12 @@ int mtk_panel_ext_create(struct device *dev,
 int mtk_panel_tch_handle_reg(struct drm_panel *panel);
 void **mtk_panel_tch_handle_init(void);
 int mtk_panel_tch_rst(struct drm_panel *panel);
+
+static inline bool mtk_panel_is_recovery_boot(void)
+{
+	return saved_command_line &&
+	       !strstr(saved_command_line, "androidboot.force_normal_boot=1") &&
+	       !strstr(saved_command_line, "androidboot.mode=charger");
+}
 
 #endif

@@ -19,9 +19,11 @@
 #define _LINUX_NVT_TOUCH_H
 
 #include <linux/delay.h>
+#include <linux/init.h>
 #include <linux/input.h>
 #include <linux/of.h>
 #include <linux/spi/spi.h>
+#include <linux/string.h>
 #include <linux/uaccess.h>
 #include <linux/hqsysfs.h>
 
@@ -232,6 +234,14 @@ typedef enum {
 
 //---extern structures---
 extern struct nvt_ts_data *ts;
+extern uint8_t bTouchIsAwake;
+
+static inline bool nvt_is_recovery_boot(void)
+{
+	return saved_command_line &&
+	       !strstr(saved_command_line, "androidboot.force_normal_boot=1") &&
+	       !strstr(saved_command_line, "androidboot.mode=charger");
+}
 
 //---extern functions---
 int32_t CTP_SPI_READ(struct spi_device *client, uint8_t *buf, uint16_t len);

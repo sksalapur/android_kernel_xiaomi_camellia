@@ -286,7 +286,7 @@ static int tianma_unprepare(struct drm_panel *panel)
 	if (!ctx->prepared)
 		return 0;
 
-	if (esd_flag == true) {
+	if (esd_flag == true || mtk_panel_is_recovery_boot()) {
 		pr_info("%s, Now esd_flag = %d\n", __func__, esd_flag);
 		nvt_ts_tp_suspend();
 	}
@@ -378,7 +378,7 @@ static int tianma_prepare(struct drm_panel *panel)
 	// shifan@bsp.tp 20191226 add for loading tp fw when screen lighting on
 	lcd_queue_load_tp_fw();
 #endif
-	if (esd_flag == true) {
+	if (esd_flag == true || mtk_panel_is_recovery_boot()) {
 		pr_info("%s, Now esd_flag = %d\n", __func__, esd_flag);
 		nvt_ts_tp_resume();
 	}
