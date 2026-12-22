@@ -23,4 +23,3 @@ Kernel source for Redmi Note 10 5G / Redmi Note 10T 5G / POCO M3 Pro 5G (`camell
 - **[LineageOS](https://github.com/LineageOS)** (`sm6150` / `sm8150` / `mt6785` kernel trees) — Linux 5.10 BPF backport series & Clang kbuild/BoringSSL fixes.
 - **[dm700-devs](https://github.com/dm700-devs)** — Early `camellia` kernel bring-up (`rio004`, `bengris32`, `SahilSonar`, et al.).
 - **[Clément Songis](https://github.com/clement-songis)** — `charge_enabled` bypass node & power supply work.
-- **[sksalapur](https://github.com/sksalapur)** — APatch/`KALLSYMS_ALL` kernel support, LLVM incremental config fix, and touchscreen support in recovery.
